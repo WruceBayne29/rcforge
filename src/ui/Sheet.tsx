@@ -120,7 +120,7 @@ export function Sheet({
         </div>
         <Cell area="job" label="Job">
           <input
-            className="tb-job"
+            className="job-input"
             aria-label="Job title"
             value={project.title}
             onChange={(e) => onEdit({ title: e.target.value })}

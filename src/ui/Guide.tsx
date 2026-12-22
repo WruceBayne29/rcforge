@@ -126,7 +126,14 @@ export function Tour({ onClose }: { onClose: () => void }) {
   const last = index === STEPS.length - 1;
 
   useLayoutEffect(() => {
-    const measure = () => setRect(findTarget(step.target)?.getBoundingClientRect() ?? null);
+    // Only the part of the target that is on screen: the sheet is usually taller than the window.
+    const measure = () => {
+      const box = findTarget(step.target)?.getBoundingClientRect();
+      if (!box) return setRect(null);
+      const top = Math.max(box.top, 0);
+      const bottom = Math.min(box.bottom, window.innerHeight);
+      setRect(new DOMRect(box.left, top, box.width, Math.max(bottom - top, 0)));
+    };
     measure();
     window.addEventListener('resize', measure);
     return () => window.removeEventListener('resize', measure);
