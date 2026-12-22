@@ -15,7 +15,8 @@ function check(name, condition, detail = '') {
   console.log(`${condition ? 'PASS' : 'FAIL'}  ${name}${detail ? `  (${detail})` : ''}`);
 }
 
-const browser = await chromium.launch();
+// CHROMIUM_PATH points at a browser other than Playwright's own download, if needed.
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
 const context = await browser.newContext({
   viewport: { width: 1440, height: 900 },
   acceptDownloads: true,

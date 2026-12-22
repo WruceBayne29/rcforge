@@ -12,7 +12,8 @@ const { GIFEncoder, quantize, applyPalette } = gifenc;
 const url = process.argv[2] ?? 'http://localhost:5184/';
 const out = 'docs/screenshots';
 mkdirSync(out, { recursive: true });
-const browser = await chromium.launch();
+// CHROMIUM_PATH points at a browser other than Playwright's own download, if needed.
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
 
 async function open(viewport = { width: 1400, height: 900 }, scale = 2) {
   const context = await browser.newContext({
