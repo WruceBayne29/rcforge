@@ -26,8 +26,19 @@ const page = await context.newPage();
 page.on('console', (m) => m.type() === 'error' && errors.push(m.text()));
 page.on('pageerror', (e) => errors.push(String(e)));
 
-const stamp = () => page.locator('.stamp').innerText();
-const tab = (label) => page.locator('.elements button', { hasText: label }).click();
+const stamp = () => page.locator('.sheet .stamp-word').innerText();
+const tab = (label) => page.getByRole('tab', { name: label }).click();
+const selectedTab = () => page.locator('[role="tab"][aria-selected="true"]').innerText();
+const openExamples = async () => {
+  await page.getByRole('button', { name: 'Worked examples' }).click();
+  await page.locator('[role="menu"]').waitFor();
+};
+const example = async (id) => {
+  await openExamples();
+  await page.locator(`[data-item="${id}"]`).click();
+  await page.locator('[role="menu"]').waitFor({ state: 'detached' });
+  await page.waitForTimeout(80);
+};
 const field = (name) => page.locator(`.inputs input[aria-label="${name}"]`);
 const setField = async (name, value) => {
   const input = field(name);
@@ -47,10 +58,7 @@ try {
   await page.goto(url, { waitUntil: 'networkidle' });
   check('page loads with the right title', (await page.title()).includes('RCForge'));
   await page.waitForSelector('.sheet');
-  check(
-    'the beam sheet is shown by default',
-    (await page.locator('.elements button[aria-selected="true"]').innerText()) === 'Beam',
-  );
+  check('the beam sheet is shown by default', (await selectedTab()) === 'Beam');
   check('default beam is safe', (await stamp()) === 'SAFE');
   check('section drawing is drawn', (await page.locator('.figure svg circle').count()) >= 4);
   const steps = await page.locator('.calc:not(.schedule) tbody tr:not(.heading)').count();
@@ -97,6 +105,29 @@ try {
   await page.locator('.choice label', { hasText: 'Uniform load' }).click();
   await setField('Overall depth', 500);
   check('uniform loading restores a safe design', (await stamp()) === 'SAFE');
+
+  // Form selects are Base UI selects: open, pick, and the sheet follows.
+  const steelM25 = await output('Tension reinforcement');
+  await page.getByRole('combobox', { name: 'Concrete grade' }).click();
+  await page.getByRole('option', { name: 'M30' }).click();
+  await page.waitForTimeout(60);
+  check(
+    'a form select changes the design',
+    (await page.getByRole('combobox', { name: 'Concrete grade' }).innerText()).includes('M30') &&
+      (await output('Tension reinforcement')) !== steelM25,
+    `${steelM25} -> ${await output('Tension reinforcement')}`,
+  );
+  await page.locator('[role="listbox"]').waitFor({ state: 'hidden' });
+  await page.getByRole('combobox', { name: 'Concrete grade' }).focus();
+  await page.keyboard.press('Enter');
+  await page.locator('[role="listbox"]').waitFor({ state: 'visible' });
+  await page.waitForTimeout(100);
+  await page.keyboard.press('ArrowUp');
+  await page.keyboard.press('Enter');
+  check(
+    'a form select works from the keyboard',
+    (await page.getByRole('combobox', { name: 'Concrete grade' }).innerText()).includes('M25'),
+  );
 
   // ---- 3. Column ----
   await tab('Column');
@@ -155,18 +186,19 @@ try {
   await setField('Depth', 0);
 
   // ---- 6. Worked examples ----
+  await openExamples();
   const examples = await page
-    .locator('.actions select option')
-    .evaluateAll((els) => els.map((e) => e.value).filter(Boolean));
+    .locator('[role="menu"] [data-item]')
+    .evaluateAll((els) => els.map((e) => e.getAttribute('data-item')));
+  await page.keyboard.press('Escape');
   check('there are at least 8 worked examples', examples.length >= 8, `${examples.length}`);
   for (const id of examples) {
-    await page.selectOption('.actions select', id);
-    await page.waitForTimeout(80);
+    await example(id);
     check(`example "${id}" gives a workable design`, ['SAFE', 'CHECK'].includes(await stamp()));
   }
 
   // ---- 7. Save, open, share, PDF ----
-  await page.selectOption('.actions select', 'beam-tee');
+  await example('beam-tee');
   await page.locator('.title-block input[aria-label="Prepared by"]').fill('A. Student');
   const [json] = await Promise.all([
     page.waitForEvent('download'),
@@ -182,7 +214,7 @@ try {
       saved.author === 'A. Student',
   );
 
-  await page.selectOption('.actions select', 'footing-square');
+  await example('footing-square');
   await page.setInputFiles('input[type="file"]', jsonPath);
   await page.waitForTimeout(150);
   check(
@@ -194,10 +226,11 @@ try {
   const bad = join(tmp, 'bad.json');
   writeFileSync(bad, '{"beam": {"b": "wide"}}');
   await page.setInputFiles('input[type="file"]', bad);
-  await page.waitForSelector('.toast.error');
+  const errorToast = page.locator('[data-sonner-toast][data-type="error"]');
+  await errorToast.first().waitFor();
   check(
     'a malformed file is refused with a reason',
-    (await page.locator('.toast.error').innerText()).includes('must be a number'),
+    (await errorToast.first().innerText()).includes('must be a number'),
   );
 
   await page.locator('.actions button', { hasText: 'Share' }).click();
@@ -245,27 +278,75 @@ try {
 
   // ---- 8. Guide, keys, layout, persistence ----
   await page.locator('.actions button', { hasText: 'About' }).click();
-  check(
-    'the About note opens',
-    (await page.locator('.note').innerText()).includes('How to read this sheet'),
-  );
+  const about = page.getByRole('dialog', { name: 'How to read this sheet' });
+  check('the About note opens', (await about.innerText()).includes('How to read this sheet'));
+  await page.keyboard.press('Escape');
+  await about.waitFor({ state: 'detached' });
+  check('Escape closes the About note', (await about.count()) === 0);
+  await page.locator('.desk').click({ position: { x: 5, y: 5 } });
+  await page.keyboard.press('?');
+  await about.waitFor();
+  check('"?" opens the About note', (await about.count()) === 1);
   await page.locator('.note button', { hasText: 'Show me round' }).click();
   check(
     'the tour starts',
     (await page.locator('.tour-card').innerText()).includes('1 OF 4') ||
       (await page.locator('.tour-card').innerText()).includes('1 of 4'),
   );
-  for (let k = 0; k < 3; k++) await page.locator('.tour-card button.solid').click();
+  check(
+    'the tour highlights the element tabs first',
+    (await page.locator('.tour-frame').count()) === 1,
+  );
+  await page.keyboard.press('ArrowRight');
+  check(
+    'arrow keys move through the tour',
+    (await page.locator('.tour-card').innerText()).includes('2 of 4'),
+  );
+  for (let k = 0; k < 2; k++) await page.locator('.tour-card button.solid').click();
   await page.locator('.tour-card button.solid').click();
-  check('the tour finishes', (await page.locator('.tour').count()) === 0);
+  check('the tour finishes', (await page.locator('.tour-frame').count()) === 0);
+  await page.waitForTimeout(250);
 
   await page.locator('.desk').click({ position: { x: 5, y: 5 } });
   await page.keyboard.press('2');
+  check('number keys switch element', (await selectedTab()) === 'Column');
+  await page.getByRole('tab', { name: 'Column' }).focus();
+  await page.keyboard.press('ArrowRight');
+  check('arrow keys move between the element tabs', (await selectedTab()) === 'Slab');
   check(
-    'number keys switch element',
-    (await page.locator('.elements button[aria-selected="true"]').innerText()) === 'Column',
+    'keyboard focus is visible',
+    await page.evaluate(() => getComputedStyle(document.activeElement).outlineStyle !== 'none'),
   );
   await page.keyboard.press('1');
+
+  await page.getByRole('button', { name: 'Share' }).hover();
+  await page.waitForTimeout(700);
+  check(
+    'toolbar buttons explain themselves on hover',
+    (
+      await page
+        .locator('.tip')
+        .innerText()
+        .catch(() => '')
+    ).includes('link'),
+  );
+  await page.mouse.move(700, 600);
+
+  await page.emulateMedia({ media: 'print' });
+  check(
+    'printing shows the sheet alone',
+    (await page.locator('.masthead').isHidden()) &&
+      (await page.locator('.inputs').isHidden()) &&
+      (await page.locator('.sheet').isVisible()),
+  );
+  await page.emulateMedia({ media: 'screen', reducedMotion: 'reduce' });
+  check(
+    'reduced motion turns the stamp animation off',
+    (await page
+      .locator('.sheet .stamp')
+      .evaluate((el) => parseFloat(getComputedStyle(el).animationDuration))) <= 0.002,
+  );
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
 
   await page.setViewportSize({ width: 390, height: 800 });
   await page.waitForTimeout(150);
@@ -276,6 +357,38 @@ try {
   check(
     'the sheet is still readable on a phone',
     (await page.locator('.sheet').boundingBox()).width > 300,
+  );
+  check(
+    'on a phone the form waits in a bar at the bottom',
+    (await page.locator('.input-bar').isVisible()) &&
+      (await page.locator('aside.inputs').count()) === 0,
+  );
+  await page.locator('.input-bar').getByRole('button', { name: 'Edit' }).click();
+  const drawer = page.getByRole('dialog', { name: 'Design inputs' });
+  await drawer.waitFor();
+  await drawer.locator('input[aria-label="Overall depth"]').fill('300');
+  await drawer.locator('input[aria-label="Overall depth"]').press('Enter');
+  await page.waitForTimeout(100);
+  check(
+    'the bottom sheet edits the design and shows the verdict',
+    (await drawer.locator('.stamp-word').innerText()) === (await stamp()) &&
+      (await page.locator('.input-bar').innerText()).includes('300'),
+  );
+  await drawer.getByRole('button', { name: 'Done' }).click();
+  await drawer.waitFor({ state: 'detached' });
+  check('the bottom sheet closes', (await drawer.count()) === 0);
+  check(
+    'the phone toolbar keeps every action in a menu',
+    await (async () => {
+      await page.getByRole('button', { name: 'More actions' }).click();
+      await page.locator('[role="menu"]').waitFor();
+      await page.waitForTimeout(200);
+      const items = await page.locator('[role="menu"] [role="menuitem"]').allInnerTexts();
+      await page.keyboard.press('Escape');
+      return ['Open', 'Save', 'Share', 'Print', 'About'].every((a) =>
+        items.some((t) => t.startsWith(a)),
+      );
+    })(),
   );
   await page.setViewportSize({ width: 1440, height: 900 });
 

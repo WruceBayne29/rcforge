@@ -234,7 +234,12 @@ export function App() {
             <strong>RCForge</strong>
             <span>Reinforced concrete to IS 456 : 2000</span>
           </div>
-          <Tabs.List className="elements" aria-label="Element to design" data-tour="elements">
+          <Tabs.List
+            className="elements"
+            aria-label="Element to design"
+            data-tour="elements"
+            activateOnFocus
+          >
             {ELEMENTS.map((e, k) => (
               <Tip key={e.id} label={`Design a ${e.label.toLowerCase()}`} keys={String(k + 1)}>
                 <Tabs.Tab value={e.id} className="element-tab">

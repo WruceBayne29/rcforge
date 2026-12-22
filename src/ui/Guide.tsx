@@ -17,7 +17,7 @@ export function About({
       <Dialog.Portal>
         <Dialog.Backdrop className="veil" />
         <Dialog.Viewport className="dialog-viewport">
-          <Dialog.Popup className="note" aria-label="About RCForge">
+          <Dialog.Popup className="note">
             <Dialog.Title className="note-title">How to read this sheet</Dialog.Title>
             <Dialog.Description render={<div />}>
               <p>
