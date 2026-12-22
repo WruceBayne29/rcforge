@@ -1,5 +1,5 @@
 import type { FootingDesign, SlabDesign } from '../../is456';
-import { CONCRETE, Dim, INK, MONO, SOFT, spread } from './kit';
+import { CONCRETE, Dim, INK, LETTER, SOFT, spread } from './kit';
 
 /** Section through one metre of slab, cut parallel to the short span. */
 export function SlabSection({ design }: { design: SlabDesign }) {
@@ -82,7 +82,7 @@ export function SlabSection({ design }: { design: SlabDesign }) {
         label="1000 (one metre strip)"
       />
       <Dim from={[left - 14, top]} to={[left - 14, top + depth]} label={`${input.D}`} />
-      <g fontFamily={MONO} fontSize={10.5} fill={INK}>
+      <g fontFamily={LETTER} fontSize={10.5} fill={INK}>
         <text x={left} y={top - 20}>
           {cantilever ? 'Top' : 'Bottom'}, short span: {main.diameter}φ @ {main.spacing} c/c
         </text>
@@ -93,7 +93,14 @@ export function SlabSection({ design }: { design: SlabDesign }) {
             : ''}
         </text>
       </g>
-      <text x={left + width} y={H - 6} fill={SOFT} fontFamily={MONO} fontSize={9} textAnchor="end">
+      <text
+        x={left + width}
+        y={H - 6}
+        fill={SOFT}
+        fontFamily={LETTER}
+        fontSize={9}
+        textAnchor="end"
+      >
         depth drawn {(sy / sx).toFixed(1)}× for clarity
       </text>
     </svg>
@@ -184,7 +191,7 @@ export function FootingDrawing({ design }: { design: FootingDesign }) {
         x={cx}
         y={planBottom + 42}
         fill={SOFT}
-        fontFamily={MONO}
+        fontFamily={LETTER}
         fontSize={9.5}
         textAnchor="middle"
       >
@@ -229,7 +236,7 @@ export function FootingDrawing({ design }: { design: FootingDesign }) {
         x={cx}
         y={secTop + padH + 16}
         fill={SOFT}
-        fontFamily={MONO}
+        fontFamily={LETTER}
         fontSize={9.5}
         textAnchor="middle"
       >

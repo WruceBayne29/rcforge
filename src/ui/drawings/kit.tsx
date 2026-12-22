@@ -9,7 +9,9 @@ export const CONCRETE = '#efe8da';
 export const RUST = '#a4421b';
 export const OLIVE = '#55652a';
 export const OCHRE = '#a9730f';
-export const MONO = "'IBM Plex Mono', ui-monospace, Menlo, monospace";
+/** Drafting lettering: the sheet's sans, falling back to a system sans in the PDF raster. */
+export const LETTER =
+  "'Source Sans 3 Variable', 'Source Sans 3', 'Segoe UI', Helvetica, Arial, sans-serif";
 
 export type P = [number, number];
 
@@ -54,7 +56,7 @@ export function Dim({
         x={tx}
         y={ty}
         fill={INK}
-        fontFamily={MONO}
+        fontFamily={LETTER}
         fontSize={10.5}
         textAnchor="middle"
         transform={vertical ? `rotate(-90 ${tx} ${ty})` : undefined}
@@ -85,7 +87,7 @@ export function Leader({
         x={to[0] + (anchor === 'start' ? 3 : -3)}
         y={to[1] + 3.5}
         fill={INK}
-        fontFamily={MONO}
+        fontFamily={LETTER}
         fontSize={10.5}
         textAnchor={anchor}
       >
