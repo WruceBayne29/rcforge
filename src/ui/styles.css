@@ -235,7 +235,7 @@ button {
   font: 500 16px/1 var(--serif);
   font-variation-settings: 'opsz' 20;
   color: var(--ink-2);
-  transition: color 150ms ease;
+  /* No transition: the tabs also switch from the 1 to 4 keys, and key presses should feel instant. */
 }
 
 .element-tab::after {
