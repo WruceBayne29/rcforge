@@ -12,7 +12,8 @@ const { GIFEncoder, quantize, applyPalette } = gifenc;
 const url = process.argv[2] ?? 'http://localhost:5184/';
 const out = 'docs/screenshots';
 mkdirSync(out, { recursive: true });
-const browser = await chromium.launch();
+// CHROMIUM_PATH points at a browser other than Playwright's own download, if needed.
+const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PATH || undefined });
 
 async function open(viewport = { width: 1400, height: 900 }, scale = 2) {
   const context = await browser.newContext({
@@ -27,7 +28,9 @@ async function open(viewport = { width: 1400, height: 900 }, scale = 2) {
   return page;
 }
 const example = async (page, id) => {
-  await page.selectOption('.actions select', id);
+  await page.getByRole('button', { name: 'Worked examples' }).click();
+  await page.locator(`[data-item="${id}"]`).click();
+  await page.locator('[role="menu"]').waitFor({ state: 'detached' });
   await page.waitForTimeout(150);
 };
 const shot = async (page, name, options = {}) => {
@@ -68,7 +71,7 @@ for (const [id, name] of [
   await page.context().close();
 }
 
-// First page of the PDF (rendered with macOS `sips` where available).
+// First page of the PDF, rendered with macOS `sips` or Poppler's `pdftoppm`, whichever is there.
 {
   const page = await open();
   await example(page, 'beam-tee');
@@ -78,16 +81,40 @@ for (const [id, name] of [
   ]);
   const pdf = join(mkdtempSync(join(tmpdir(), 'rcforge-pdf-')), 'sheet.pdf');
   await download.saveAs(pdf);
-  try {
-    execFileSync(
-      'sips',
-      ['-s', 'format', 'png', '--resampleHeight', '1700', pdf, '--out', join(out, 'pdf.png')],
-      { stdio: 'ignore' },
-    );
-    console.log(`wrote ${out}/pdf.png`);
-  } catch {
-    console.log('skipped pdf.png (sips not available)');
-  }
+  const renderers = [
+    () =>
+      execFileSync(
+        'sips',
+        ['-s', 'format', 'png', '--resampleHeight', '1700', pdf, '--out', join(out, 'pdf.png')],
+        { stdio: 'ignore' },
+      ),
+    () =>
+      execFileSync(
+        'pdftoppm',
+        [
+          '-png',
+          '-singlefile',
+          '-f',
+          '1',
+          '-l',
+          '1',
+          '-scale-to-y',
+          '1700',
+          '-scale-to-x',
+          '-1',
+        ].concat([pdf, join(out, 'pdf')]),
+        { stdio: 'ignore' },
+      ),
+  ];
+  const rendered = renderers.some((render) => {
+    try {
+      render();
+      return true;
+    } catch {
+      return false;
+    }
+  });
+  console.log(rendered ? `wrote ${out}/pdf.png` : 'skipped pdf.png (no PDF renderer found)');
   await page.context().close();
 }
 
@@ -107,9 +134,11 @@ for (const [id, name] of [
     await grab(5);
   }
   await page.locator('.choice label', { hasText: 'T-beam' }).click();
+  await page.mouse.move(700, 5);
+  await page.waitForTimeout(250);
   await grab(8);
   for (const label of ['Column', 'Slab', 'Footing']) {
-    await page.locator('.elements button', { hasText: label }).click();
+    await page.getByRole('tab', { name: label }).click();
     await page.waitForTimeout(100);
     await grab(11);
   }

@@ -82,6 +82,27 @@ analyses steel frames and trusses.
 
 </details>
 
+## How it looks, and why
+
+RCForge is laid out like a calculation sheet from a careful design office, on purpose:
+
+- **Paper and ink.** A cream sheet on a warm desk, set in Source Serif 4 with Source Sans 3 for the
+  controls around it. The two were drawn to go together. Figures use lining, tabular numerals.
+- **A drafting title block** with a heavy frame and a hairline frame outside it, like the corner of
+  a drawing sheet.
+- **A rust margin rule** between the clause reference and the working, as on a calculation pad.
+- **One rubber stamp** carries the verdict: olive for SAFE, ochre for CHECK, rust for REVISE.
+  Colour is not used anywhere for decoration.
+- **On a phone** the form moves into a bottom sheet, so the sheet comes first and the verdict stays
+  in view while you edit.
+
+The controls are [Base UI](https://base-ui.com) primitives (tabs, menus, selects, tooltips,
+dialogs, the tour popover and the bottom sheet), unstyled and themed in `src/ui/styles.css`.
+Notifications are [Sonner](https://sonner.emilkowal.ski). Every text colour passes WCAG AA, every
+control works from the keyboard with a visible focus ring, and motion is switched off when the
+system asks for reduced motion. The PDF and the print stylesheet follow the same layout on white
+paper. [DECISIONS.md](DECISIONS.md) explains each choice.
+
 ## Quick start
 
 ```bash
@@ -97,7 +118,11 @@ npm run dev
 | `npm test` | Unit tests and the validation suite |
 | `npm run check` | Lint, tests and a production build |
 | `npm run validation` | Regenerate `VALIDATION.md` |
-| `npm run e2e` | Playwright script that uses every feature of the live site |
+| `npm run e2e` | Playwright script that uses every feature (live site by default, or pass a URL) |
+| `npm run screenshots` | Regenerate the README images and GIF (pass the URL of a running build) |
+| `node scripts/layout-shift.mjs` | Cumulative layout shift on a cold, throttled load at phone and desktop width |
+
+The Playwright scripts use Playwright's own Chromium, or the browser at `CHROMIUM_PATH` if set.
 
 ## The method in brief
 
@@ -202,9 +227,9 @@ src/
   is456/     the calculations: one file per topic, each returning results and worked steps
   model/     the project document, input checks, worked examples
   io/        JSON files, share links, PDF calculation sheet
-  ui/        forms, the sheet, drawings
+  ui/        forms, the sheet, drawings; primitives.tsx themes the Base UI controls
 tests/validation/   published values the engine must reproduce
-scripts/     Playwright end-to-end and screenshot scripts
+scripts/     Playwright end-to-end, screenshot and layout-shift scripts
 docs/        THEORY.md, screenshots
 ```
 

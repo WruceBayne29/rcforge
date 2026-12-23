@@ -41,3 +41,59 @@ Calls made autonomously while building, newest last.
     rasterised into the PDF.
 14. **Bar schedules are indicative**: span plus one development length per anchored end, 10 dia hooks,
     standard bend deductions. Stated on the sheet.
+
+## Redesign: a refined calculation sheet (December 2026)
+
+Made on branch `design/calc-sheet` while the owner was away, following REDESIGN_BRIEF.md, the
+unslop skill (Damir Sokolovsky, CC BY 4.0) and Emil Kowalski's design-engineering skills.
+
+15. **Direction.** Product: designs one RC beam, column, slab or footing to IS 456 and writes out
+    the working as a hand calculation. Character: careful, warm, typeset. World: a design office's
+    calculation pad: cream paper, drafting title block, rubber stamp, ink section drawings. Moments:
+    the to-scale drawing and the stamped verdict. Signature: the rubber stamp, used once per sheet
+    (plus a small copy in the phone bottom sheet, where the sheet itself is hidden).
+16. **Audit result: light slop, so polish mode.** The identity was already right. What read as
+    generated: monospace everywhere (title block, working, figures, labels), uppercase tracked
+    labels on every legend, caption and table head, native controls of mixed styles, thin black
+    boxes round every cell, a navy and amber favicon from another product, trailing periods on
+    toasts. Kept: palette, layout, three columns, stamp, drawings.
+17. **No monospace.** Source Serif 4 (variable, with optical sizes) for the sheet, Source Sans 3 for
+    the controls; the two families were designed as partners. IBM Plex Sans and Mono were removed,
+    which also sets RCForge apart from FrameForge's CAD look. Figures use `lining-nums
+    tabular-nums`. Drawing lettering is the sans; in the PDF raster it falls back to a system sans.
+18. **Sentence case everywhere** except the stamp, where capitals are what a stamp is.
+19. **Title block drawn as a grid with 1 px gaps over an ink background**, so the rules stay right
+    in all three layouts (desktop, tablet, phone) without per-cell border overrides. Heavy frame
+    with a hairline frame outside it.
+20. **Rust double margin rule** between Reference and Calculations, as on a printed calc pad.
+    Vertical rules elsewhere are dropped; rows are separated by 8 % ink hairlines.
+21. **Contrast.** Text colours were darkened where needed: muted ink #6f6557 (4.9:1 on the panel),
+    ochre #85590a (5.2:1), olive #4c5b23, rust #a13f19. All text passes AA on every surface.
+22. **Libraries.** The pick-ui-library skill names Base UI for unstyled primitives and Base UI
+    Drawer for bottom sheets, so Base UI (`@base-ui/react`) replaced the brief's default of Radix
+    and Vaul: one package covers tabs, menu, select, tooltip, dialog, popover and drawer. Sonner
+    for toasts. No component kit, no effects library.
+23. **Worked examples are a menu, not a select**: choosing one is an action, not a value. Grouped
+    by element, each item shows its one-line note.
+24. **Phone: the form is a bottom sheet** (Base UI Drawer) opened from a bar fixed to the bottom
+    that names the element and its description. The sheet comes first on a phone. The drawer header
+    carries a small live stamp so the verdict is visible while editing. Below 1180 px the five file
+    actions move into a "More" menu.
+25. **Phone working is two columns of meaning in one**: the clause sits above its calculation and
+    the output follows on an arrow line, with the rust margin rule kept on the left.
+26. **Tour** is a modal Base UI Popover anchored to the part of the page it explains, and only to
+    the part that is on screen (the sheet is taller than the window). Arrow keys still step it.
+27. **Motion** (Emil's rules): one ease-out curve, 125–200 ms for popups and tooltips with scale
+    0.97 from the trigger, 200 ms dialogs centred, 450 ms drawer on the iOS-like curve, buttons
+    press to 0.97, hover gated to fine pointers. The stamp presses in (260 ms) only when the verdict
+    changes. Element tabs have no transition because the 1–4 keys switch them. Reduced motion
+    removes all movement and keeps fades.
+28. **Fonts are preloaded** (a small Vite plugin adds `<link rel="preload">` for the two Latin
+    files). Cumulative layout shift on a cold Slow-4G load went from 0.0148 (phone) / 0.0007
+    (desktop) to 0 at both widths. The PDF button keeps its width while it says "Preparing…".
+29. **PDF follows the screen**: drafting title block with the office mark, a turned double-ring
+    stamp, Times for the working with bold step titles drawn in place, Helvetica for labels, the
+    rust margin rule and section numbers. Paper stays white, as in the print stylesheet. The sheet
+    count in the title block is the real page count. The PDF fonts still lack Greek (decision 12).
+30. **Paper grain** is an SVG noise at 5 % alpha, below what reads as texture; none in print.
+

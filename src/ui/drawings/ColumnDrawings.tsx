@@ -1,5 +1,5 @@
 import type { ColumnDesign, InteractionPoint } from '../../is456';
-import { CONCRETE, Dim, FAINT, INK, Leader, MONO, OLIVE, RUST, SOFT } from './kit';
+import { CONCRETE, Dim, FAINT, INK, Leader, LETTER, OLIVE, RUST, SOFT } from './kit';
 
 /** Cross-section of the column with its bars and tie. */
 export function ColumnSection({ design }: { design: ColumnDesign }) {
@@ -76,7 +76,7 @@ export function ColumnSection({ design }: { design: ColumnDesign }) {
         text={`${tie.diameter}φ ties @ ${tie.pitch}`}
       />
       {!circular && (
-        <text x={cx} y={top - 9} fill={SOFT} fontFamily={MONO} fontSize={9.5} textAnchor="middle">
+        <text x={cx} y={top - 9} fill={SOFT} fontFamily={LETTER} fontSize={9.5} textAnchor="middle">
           x–x axis is horizontal: Mux bends across D
         </text>
       )}
@@ -127,7 +127,7 @@ export function InteractionChart({ design }: { design: ColumnDesign }) {
             x={x(v)}
             y={H - m.bottom + 13}
             fill={SOFT}
-            fontFamily={MONO}
+            fontFamily={LETTER}
             fontSize={9.5}
             textAnchor="middle"
           >
@@ -149,7 +149,7 @@ export function InteractionChart({ design }: { design: ColumnDesign }) {
             x={m.left - 6}
             y={y(v) + 3.5}
             fill={SOFT}
-            fontFamily={MONO}
+            fontFamily={LETTER}
             fontSize={9.5}
             textAnchor="end"
           >
@@ -199,7 +199,7 @@ export function InteractionChart({ design }: { design: ColumnDesign }) {
         x={(m.left + W - m.right) / 2}
         y={H - 6}
         fill={INK}
-        fontFamily={MONO}
+        fontFamily={LETTER}
         fontSize={10.5}
         textAnchor="middle"
       >
@@ -209,14 +209,14 @@ export function InteractionChart({ design }: { design: ColumnDesign }) {
         x={13}
         y={(m.top + H - m.bottom) / 2}
         fill={INK}
-        fontFamily={MONO}
+        fontFamily={LETTER}
         fontSize={10.5}
         textAnchor="middle"
         transform={`rotate(-90 13 ${(m.top + H - m.bottom) / 2})`}
       >
         Pu (kN)
       </text>
-      <g fontFamily={MONO} fontSize={9.5} fill={INK}>
+      <g fontFamily={LETTER} fontSize={9.5} fill={INK}>
         <line
           x1={W - 150}
           y1={m.top + 14}

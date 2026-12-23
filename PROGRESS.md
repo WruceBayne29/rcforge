@@ -24,14 +24,25 @@
 - Self-review from screenshots: fixed PDF line breaks, clipped and overlapping drawing labels,
   footing drawing spacing, transparent PDF pages.
 
+## Redesign (December 2026, branch `design/calc-sheet`)
+- Calc-sheet refinement per REDESIGN_BRIEF.md: serif typesetting, drafting title block, rust
+  margin rule, refined stamp, Base UI controls, Sonner toasts, phone bottom sheet, PDF restyled
+  to match, new favicon. Engine, model and tests unchanged. See DECISIONS.md 15–30.
+- `scripts/e2e.mjs`: 73 checks (was 58), passing against `npm run build && npx vite preview`.
+- `scripts/layout-shift.mjs`: CLS 0 at 390 and 1440 px on a cold Slow-4G load.
+- Before and after images in `docs/redesign/`.
+
 ## Not verified / known limits
 - **Table 26** (two-way slab coefficients) was typed from memory and is only guarded by
   consistency tests. Check it against a printed IS 456 before relying on slab results.
-- Only page 1 of the PDF was inspected by eye.
+- PDF pages 1–3 of the T-beam example and page 1 of the column example were inspected by eye.
+- Font metric fallbacks are not tuned: with the preload the swap is not seen here, but a very slow
+  font load could still reflow text once.
+- The bottom sheet was tested in Chromium phone emulation only, not on a real phone.
 - No dark theme (deliberate, see DECISIONS.md 11).
 
 ## If you resume
-- Nothing is in progress. `npm run check` and `npm run e2e` should both pass.
+- The redesign PR is open, not merged. `npm run check` and `npm run e2e` should both pass.
 - Next project, if usage allows: the slope stability analyser described in HANDOVER.md.
 
 ## Milestone checklist

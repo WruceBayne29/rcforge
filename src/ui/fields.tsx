@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { CONCRETE_GRADES, STEEL_GRADES } from '../is456';
+import { Picker } from './primitives';
 
 /** A labelled row: name on the left, the entry on the right, like a form being filled in. */
 export function Field({
@@ -87,20 +88,7 @@ export function SelectEntry<T extends string | number>({
 }) {
   return (
     <span className="entry">
-      <select
-        aria-label={name}
-        value={String(value)}
-        onChange={(e) => {
-          const picked = options.find((o) => String(o.value) === e.target.value);
-          if (picked) onChange(picked.value);
-        }}
-      >
-        {options.map((o) => (
-          <option key={String(o.value)} value={String(o.value)}>
-            {o.label}
-          </option>
-        ))}
-      </select>
+      <Picker name={name} value={value} options={options} onChange={onChange} />
     </span>
   );
 }
