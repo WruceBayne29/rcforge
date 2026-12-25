@@ -1,7 +1,7 @@
 // Generates the README screenshots and the hero GIF with Playwright.
 // Usage: node scripts/screenshots.mjs [url]   (default: http://localhost:5184/)
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import gifenc from 'gifenc';
@@ -54,9 +54,16 @@ for (const [id, name] of [
 
 // The whole sheet, top to bottom.
 {
-  const page = await open({ width: 1400, height: 900 });
+  const page = await open({ width: 1400, height: 900 }, 1);
   await example(page, 'beam-doubly');
-  await page.locator('.sheet').screenshot({ path: join(out, 'sheet-full.png') });
+  // The sheet scrolls inside the page, so make the window tall enough to show all of it.
+  const sheet = await page.locator('.sheet').boundingBox();
+  await page.setViewportSize({ width: 1400, height: Math.ceil(sheet.height) + 200 });
+  await page.waitForTimeout(200);
+  await page.screenshot({
+    path: join(out, 'sheet-full.png'),
+    clip: await page.locator('.sheet').boundingBox(),
+  });
   console.log(`wrote ${out}/sheet-full.png`);
   await page.context().close();
 }
@@ -114,6 +121,17 @@ for (const [id, name] of [
       return false;
     }
   });
+  if (rendered) {
+    // `sips` leaves the paper transparent, which is unreadable on a dark page. Put it on white.
+    const image = PNG.sync.read(readFileSync(join(out, 'pdf.png')));
+    for (let i = 0; i < image.data.length; i += 4) {
+      const alpha = image.data[i + 3] / 255;
+      for (let c = 0; c < 3; c++)
+        image.data[i + c] = Math.round(image.data[i + c] * alpha + 255 * (1 - alpha));
+      image.data[i + 3] = 255;
+    }
+    writeFileSync(join(out, 'pdf.png'), PNG.sync.write(image, { colorType: 2 }));
+  }
   console.log(rendered ? `wrote ${out}/pdf.png` : 'skipped pdf.png (no PDF renderer found)');
   await page.context().close();
 }
