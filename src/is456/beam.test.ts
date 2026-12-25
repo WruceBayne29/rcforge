@@ -183,6 +183,54 @@ describe('beam design', () => {
     expect(shear.status).toBe('fail');
   });
 
+  it('rejects a section too small for the bars it needs', () => {
+    // The bars would stack past mid-depth. This once drove d negative and came out as SAFE.
+    const r = withInput({
+      b: 230,
+      D: 300,
+      span: 8,
+      concrete: 'M40',
+      steel: 'Fe250',
+      loading: { kind: 'udl', dead: 25, live: 10, selfWeight: true },
+    });
+    expect(r.d).toBeGreaterThan(0);
+    expect(r.status).toBe('fail');
+    expect(r.checks[0]).toMatchObject({ name: 'Flexure', status: 'fail' });
+    expect(r.checks[0].detail).toContain('do not fit');
+    // Top bars level with the neutral axis cannot act in compression.
+    const level = withInput({
+      b: 200,
+      D: 450,
+      span: 8,
+      concrete: 'M20',
+      loading: { kind: 'udl', dead: 40, live: 10, selfWeight: true },
+    });
+    expect(level.status).toBe('fail');
+  });
+
+  it('places the compression steel at the depth of the bars actually chosen', () => {
+    const r = withInput({ D: 400, loading: { kind: 'forces', Mu: 300, Vu: 100 } });
+    expect(r.doubly).toBe(true);
+    expect(r.top.diameter).toBeGreaterThan(12);
+    expect(r.dc).toBeGreaterThanOrEqual(25 + 8 + r.top.diameter / 2);
+    expect(r.MuCapacity).toBeGreaterThan(300 * 0.995);
+  });
+
+  it('never passes a beam whose capacity is below the design moment', () => {
+    for (const shape of ['rectangular', 'tee'] as const)
+      for (const support of ['simple', 'continuous', 'cantilever'] as const)
+        for (const b of [200, 300])
+          for (const D of [250, 300, 400, 600])
+            for (const steel of ['Fe250', 'Fe415', 'Fe500'])
+              for (const dead of [5, 25, 60])
+                for (const span of [3, 6, 8]) {
+                  const loading = { kind: 'udl', dead, live: 10, selfWeight: true } as const;
+                  const r = withInput({ shape, support, b, D, steel, span, loading });
+                  expect(r.d).toBeGreaterThan(0);
+                  if (r.status !== 'fail') expect(r.MuCapacity).toBeGreaterThan(0.994 * r.Mu);
+                }
+  });
+
   it('uses minimum steel for a lightly loaded beam and adds side face steel to deep ones', () => {
     const r = withInput({ D: 800, loading: { kind: 'forces', Mu: 20, Vu: 20 } });
     expect(r.AstRequired).toBeGreaterThan(r.AstCalculated);
