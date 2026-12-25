@@ -41,6 +41,62 @@ describe('Table 26 (restrained slabs)', () => {
     }
   });
 
+  it('matches the table printed in IS 456:2000 (p. 91), value for value', () => {
+    // Coefficients × 1000, transcribed from a scan of the code separately from TABLE_26.
+    const printed: Record<
+      number,
+      { hog: number[] | null; sag: number[]; hogY: number | null; sagY: number }
+    > = {
+      1: {
+        hog: [32, 37, 43, 47, 51, 53, 60, 65],
+        sag: [24, 28, 32, 36, 39, 41, 45, 49],
+        hogY: 32,
+        sagY: 24,
+      },
+      2: {
+        hog: [37, 43, 48, 51, 55, 57, 64, 68],
+        sag: [28, 32, 36, 39, 41, 44, 48, 52],
+        hogY: 37,
+        sagY: 28,
+      },
+      3: {
+        hog: [37, 44, 52, 57, 63, 67, 77, 85],
+        sag: [28, 33, 39, 44, 47, 51, 59, 65],
+        hogY: 37,
+        sagY: 28,
+      },
+      4: {
+        hog: [47, 53, 60, 65, 71, 75, 84, 91],
+        sag: [35, 40, 45, 49, 53, 56, 63, 69],
+        hogY: 47,
+        sagY: 35,
+      },
+      5: {
+        hog: [45, 49, 52, 56, 59, 60, 65, 69],
+        sag: [35, 37, 40, 43, 44, 45, 49, 52],
+        hogY: null,
+        sagY: 35,
+      },
+      6: { hog: null, sag: [35, 43, 51, 57, 63, 68, 80, 88], hogY: 45, sagY: 35 },
+      7: {
+        hog: [57, 64, 71, 76, 80, 84, 91, 97],
+        sag: [43, 48, 53, 57, 60, 64, 69, 73],
+        hogY: null,
+        sagY: 43,
+      },
+      8: { hog: null, sag: [43, 51, 59, 65, 71, 76, 87, 96], hogY: 57, sagY: 43 },
+      9: { hog: null, sag: [56, 64, 72, 79, 85, 89, 100, 107], hogY: null, sagY: 56 },
+    };
+    const thousandths = (v: number) => Math.round(v * 1000);
+    for (const panel of TABLE_26) {
+      const row = printed[panel.id];
+      expect(panel.shortNegative?.map(thousandths) ?? null).toEqual(row.hog);
+      expect(panel.shortPositive.map(thousandths)).toEqual(row.sag);
+      expect(panel.longNegative === null ? null : thousandths(panel.longNegative)).toBe(row.hogY);
+      expect(thousandths(panel.longPositive)).toBe(row.sagY);
+    }
+  });
+
   it('agrees with the yield-line equations it is based on (typing-error guard)', () => {
     // IS 456 does not follow the published equations exactly: most cases agree to rounding, and
     // the cases with both long edges discontinuous run up to 12 % lower. A mistyped digit would

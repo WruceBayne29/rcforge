@@ -13,13 +13,17 @@ difference that rounding permits for each value; it is not a fixed percentage.
 derived by hand from the stated formula. *cross-check* — two independent routines, or a table
 against the equation behind it, must agree.
 
+## Tables compared with the code
+
+The tables typed into the engine (Table 20, Table 26 and the bond stresses of cl. 26.2.1.1) were
+compared value by value with a scan of IS 456:2000 (2007 reprint) on 25 December 2026, and all
+match; Table 27 is computed from its formula and agrees with the printed values to rounding.
+`src/is456/slab.test.ts` pins Table 26 to a separate transcription of the scan. The code heads
+Case 2 “One Short Edge Continuous”; its values are those of one short edge *discontinuous*,
+which is how RCForge labels it.
+
 ## What is not independently verified
 
-- **Table 26** (two-way restrained slab coefficients) was typed in from memory. Tests check it
-  against the yield-line equations it derives from, for smooth variation and for the 4/3 ratio
-  between negative and positive moments, which would catch a mistyped digit — but it has not
-  been compared line by line with a printed copy of the code. Check it before relying on it.
-- **Table 20** (τc,max) and the bond stresses of cl. 26.2.1.1 are short tables typed in directly.
 - The published values quoted from SP 16 were also entered from memory; they agree with the
   engine, which is computed from first principles, so an error would need to be the same in both.
 - Complete worked design examples from textbooks are not reproduced here.

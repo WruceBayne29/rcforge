@@ -3,10 +3,9 @@
 > **Before you post — read this once.** The numbers come from the repo (`npm run coverage`,
 > `VALIDATION.md`, `npm run e2e`). The post says the code was written by an AI coding agent from
 > your specification, because it was; anyone who opens the commit history will see that, and
-> saying it yourself reads better than being asked. Two things to do first: (1) read
-> `docs/THEORY.md` so you can explain any line of a sheet, and (2) check **Table 26** in
-> `src/is456/slab.ts` against a printed copy of IS 456 — it was entered from memory and is the one
-> part of the tool not independently verified (see `VALIDATION.md`). Attach
+> saying it yourself reads better than being asked. One thing to do first: read
+> `docs/THEORY.md` so you can explain any line of a sheet. `VALIDATION.md` lists what has and has not
+> been independently verified. Attach
 > `docs/screenshots/hero.gif` as the post's media.
 
 ---

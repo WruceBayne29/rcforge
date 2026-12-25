@@ -33,8 +33,6 @@
 - Before and after images in `docs/redesign/`.
 
 ## Not verified / known limits
-- **Table 26** (two-way slab coefficients) was typed from memory and is only guarded by
-  consistency tests. Check it against a printed IS 456 before relying on slab results.
 - PDF pages 1–3 of the T-beam example and page 1 of the column example were inspected by eye.
 - Font metric fallbacks are not tuned: with the preload the swap is not seen here, but a very slow
   font load could still reflow text once.

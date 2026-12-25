@@ -32,8 +32,8 @@ export interface PanelCase {
 
 /**
  * Bending moment coefficients for rectangular panels supported on four sides with provision for
- * torsion at corners, IS 456 Table 26. The values are typed in; `slab.test.ts` checks every one
- * against the yield-line equations the table is based on, to catch typing errors.
+ * torsion at corners, IS 456 Table 26. Every value was compared with a scan of the code;
+ * `slab.test.ts` pins them to a separate transcription and to the equations behind the table.
  */
 export const TABLE_26: readonly PanelCase[] = [
   {
