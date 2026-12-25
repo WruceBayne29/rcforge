@@ -117,6 +117,7 @@ npm run dev
 | `npm run dev` | Start the app with hot reload |
 | `npm test` | Unit tests and the validation suite |
 | `npm run check` | Lint, tests and a production build |
+| `npm run build:offline` | Build one HTML file that opens without internet (`offline/RCForge.html`) |
 | `npm run validation` | Regenerate `VALIDATION.md` |
 | `npm run e2e` | Playwright script that uses every feature (live site by default, or pass a URL) |
 | `npm run screenshots` | Regenerate the README images and GIF (pass the URL of a running build) |
