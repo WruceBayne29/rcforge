@@ -248,7 +248,10 @@ export function designBeam(input: BeamInput): BeamDesign {
   let doubly = false;
   let flexureSteps: Step[] = [];
   let adequate = true;
-  for (let pass = 0; pass < 4; pass++) {
+  // Set when the bars needed cannot be placed near the faces they belong to.
+  let crowded = false;
+  for (let pass = 0; pass < 12; pass++) {
+    let nextDc = dc;
     if (flanged) {
       const design = designFlanged({ bf: input.bf, bw: b, Df: input.Df, d, fck, steel }, Mu);
       AstCalculated = design.Ast;
@@ -262,6 +265,19 @@ export function designBeam(input: BeamInput): BeamDesign {
       AscRequired = design.Asc;
       doubly = design.kind === 'doubly';
       flexureSteps = design.steps;
+      if (doubly) {
+        // Top bars level with the neutral axis are hardly compressed, so no amount of them helps.
+        if (!(AscRequired > 0 && AscRequired < b * D)) {
+          AstCalculated = design.limits.AstLim;
+          AscRequired = 0;
+          doubly = false;
+          crowded = true;
+          break;
+        }
+        const chosen = chooseBars(AscRequired, clearWidth, {});
+        nextDc =
+          cover + stirrupDiameter + layerCentroid(chosen, minimumClearSpacing(chosen.diameter));
+      }
     }
     const required = Math.max(AstCalculated, minimumTensionSteel(b, d, fy));
     const next = chooseBars(required, clearWidth, { diameter: input.mainDiameter || undefined });
@@ -270,8 +286,15 @@ export function designBeam(input: BeamInput): BeamDesign {
     tension = next;
     centroid = nextCentroid;
     const nextD = D - cover - stirrupDiameter - centroid;
-    if (same && Math.abs(nextD - d) < 1e-9) break;
+    // An undersized section needs so many layers that the steel would sit above mid-depth, where
+    // the lever arm vanishes (and d can even turn negative). It is not a design: stop and say so.
+    if (nextD <= D / 2) {
+      crowded = true;
+      break;
+    }
+    if (same && Math.abs(nextD - d) < 1e-9 && Math.abs(nextDc - dc) < 1e-9) break;
     d = nextD;
+    dc = nextDc;
   }
   const AstMin = minimumTensionSteel(b, d, fy);
   const AstMax = maximumSteel(b, D);
@@ -280,7 +303,7 @@ export function designBeam(input: BeamInput): BeamDesign {
   const top = doubly
     ? chooseBars(AscRequired, clearWidth, {})
     : chooseBars(1, clearWidth, { diameter: 12 });
-  dc = cover + stirrupDiameter + top.diameter / 2;
+  dc = cover + stirrupDiameter + layerCentroid(top, minimumClearSpacing(top.diameter));
 
   // ---- Flexure sheet ----
   const flexure = new Sheet();
@@ -390,10 +413,15 @@ export function designBeam(input: BeamInput): BeamDesign {
     xu = Math.min(capacity.xu, xuMax);
     MuCapacity = capacity.Mu;
   }
-  // Compare against the code formula the design used, so exactly-required steel is not rejected
-  // by the 0.2 % mismatch between that formula and the stress block.
+  // Both the steel areas and the resulting capacity must be enough. The 0.5 % allowance covers the
+  // rounding between the code's design formula and its stress block, so exactly-required steel is
+  // not rejected.
   const flexureOk =
-    adequate && tension.area >= AstRequired - 1e-6 && (!doubly || top.area >= AscRequired - 1e-6);
+    adequate &&
+    !crowded &&
+    tension.area >= AstRequired - 1e-6 &&
+    (!doubly || top.area >= AscRequired - 1e-6) &&
+    MuCapacity >= 0.995 * Mu;
   bars.add({
     ref: 'Annex G',
     title: 'Moment of resistance with the bars provided',
@@ -408,13 +436,15 @@ export function designBeam(input: BeamInput): BeamDesign {
     checks.push({
       name: 'Flexure',
       status: flexureOk ? 'ok' : 'fail',
-      detail: `Mu = ${num(Mu)} kN·m, capacity ${num(MuCapacity)} kN·m`,
+      detail: crowded
+        ? 'The bars needed do not fit in this section: increase b or D'
+        : `Mu = ${num(Mu)} kN·m, capacity ${num(MuCapacity)} kN·m`,
     });
   }
   checks.push({
     name: 'Steel limits',
     status: tension.area <= AstMax && (!doubly || top.area <= AstMax) ? 'ok' : 'fail',
-    detail: `${fix((100 * tension.area) / (b * d), 2)} % tension steel (min ${fix((100 * AstMin) / (b * d), 2)} %, max 4 % of bD)`,
+    detail: `Tension steel ${fix((100 * tension.area) / (b * D), 2)} % of bD (min ${fix((100 * AstMin) / (b * D), 2)} %, max 4 %)`,
   });
   checks.push({
     name: 'Bar spacing',
